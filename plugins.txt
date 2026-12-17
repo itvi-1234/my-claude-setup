@@ -1,0 +1,4 @@
+# Plugins to install. One per line: <GitHub repo of the marketplace> <plugin name>
+# The marketplace name is read from the repo's .claude-plugin/marketplace.json.
+anthropics/claude-plugins-official    claude-code-setup
+anthropics/knowledge-work-plugins     engineering

@@ -23,6 +23,8 @@ them with one script.
 
 ### 2. Get the repository and run the script
 
+Read [Use at your own risk](#use-at-your-own-risk) first.
+
 ```sh
 git clone https://github.com/itvi-1234/my-claude-setup.git
 cd my-claude-setup
@@ -91,6 +93,17 @@ git pull
 - Connectors from a claude.ai account (such as Canva or Notion). Connect them in your own
   account.
 - Model and effort settings. Choose your own.
+
+## Use at your own risk
+
+This is my personal setup, shared as it is, with no warranty of any kind.
+
+- You are responsible for what you install and for what Claude Code does with it on your
+  machine and in your repositories.
+- Read the rules and skills before you install them, and change them to fit your work.
+- Check every change Claude makes before you commit, push or open a pull request.
+
+I am not responsible for any loss, damage or broken code that comes from using this setup.
 
 ## Credits
 

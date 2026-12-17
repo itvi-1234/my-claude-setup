@@ -115,6 +115,22 @@ git pull
   account.
 - Model and effort settings. Choose your own.
 
+## Credits
+
+- **Skills.** The three skills in [skills/](skills/) (systematic-debugging,
+  receiving-code-review and verification-before-completion) come from
+  [superpowers](https://github.com/obra/superpowers) by Jesse Vincent. They are under the MIT
+  license in [skills/LICENSE](skills/LICENSE). receiving-code-review and
+  verification-before-completion are unchanged. systematic-debugging has three small changes so
+  that it works without the rest of superpowers: it no longer points to the
+  superpowers:test-driven-development and superpowers:verification-before-completion skills,
+  and one cross-reference inside the skill names its section differently.
+- **Plugins.** The plugins in [plugins.txt](plugins.txt) are made by Anthropic and are not
+  copied into this repository. install.sh installs them from their own marketplaces:
+  claude-code-setup from [claude-plugins-official](https://github.com/anthropics/claude-plugins-official)
+  and engineering from [knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins).
+  Their own licenses apply.
+
 ## License
 
 The skills in [skills/](skills/) are under the MIT license in [skills/LICENSE](skills/LICENSE).

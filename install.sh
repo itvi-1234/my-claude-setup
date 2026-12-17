@@ -3,14 +3,12 @@
 #   - the plugins listed in plugins.txt
 #   - the rules in rules/ (loaded in every project)
 #   - the skills in skills/
-#   - the helper commands in bin/
 # Files that already exist with other content are never overwritten without asking.
 # Run it again after "git pull" to pick up changes.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
 config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-bin_dir="$HOME/.local/bin"
 skipped=()
 
 # --- find the claude command ------------------------------------------------
@@ -68,17 +66,6 @@ for dir in "$here"/skills/*/; do
     install_file "$dir/${f#./}" "$config/skills/$name/${f#./}"
   done < <(cd "$dir" && find . -type f)
 done
-
-# --- helper commands -----------------------------------------------------------
-echo "Commands -> $bin_dir"
-for f in "$here"/bin/*; do
-  install_file "$f" "$bin_dir/$(basename "$f")"
-  chmod +x "$bin_dir/$(basename "$f")"
-done
-case ":$PATH:" in
-  *":$bin_dir:"*) ;;
-  *) echo "  $bin_dir is not on your PATH. Add it to use: $(ls "$here/bin" | tr '\n' ' ')" ;;
-esac
 
 # --- summary -----------------------------------------------------------------
 if [ "${#skipped[@]}" -gt 0 ]; then

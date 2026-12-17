@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Show what workflow agents are doing, live.
+
+Usage:
+  agent-log            follow the newest workflow (all its agents)
+  agent-log --list     list recent workflows
+  agent-log <run-dir>  follow one workflow folder
+  agent-log -a         also print the agents' text messages, not only tool calls
+"""
+import glob, json, os, sys, time
+
+BASE = os.path.join(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude"), "projects")
+SHOW_TEXT = "-a" in sys.argv
+args = [a for a in sys.argv[1:] if not a.startswith("-")]
+
+def runs():
+    return sorted(glob.glob(f"{BASE}/*/*/subagents/workflows/wf_*"), key=os.path.getmtime)
+
+if "--list" in sys.argv:
+    for r in runs()[-10:]:
+        print(time.strftime("%H:%M", time.localtime(os.path.getmtime(r))), r)
+    sys.exit()
+
+run = args[0] if args else (runs() or [None])[-1]
+if not run:
+    sys.exit("no workflow found")
+print(f"following {run}\n(Ctrl+C to stop)\n")
+
+def label(path):
+    meta = path.replace(".jsonl", ".meta.json")
+    try:
+        m = json.load(open(meta))
+        return m.get("label") or m.get("description") or os.path.basename(path)[6:14]
+    except Exception:
+        return os.path.basename(path)[6:14]
+
+def show(name, line):
+    try:
+        j = json.loads(line)
+    except Exception:
+        return
+    msg = j.get("message")
+    if not isinstance(msg, dict) or not isinstance(msg.get("content"), list):
+        return
+    ts = time.strftime("%H:%M:%S")
+    for c in msg["content"]:
+        t = c.get("type")
+        if t == "tool_use":
+            i = c.get("input", {})
+            what = i.get("description") or i.get("file_path") or i.get("pattern") or str(i)[:100]
+            print(f"{ts} [{name}] {c.get('name')}: {what}", flush=True)
+        elif t == "text" and SHOW_TEXT and msg.get("role") == "assistant":
+            text = c.get("text", "").strip().replace("\n", " ")
+            if text:
+                print(f"{ts} [{name}] says: {text[:300]}", flush=True)
+
+pos = {}
+while True:
+    for f in sorted(glob.glob(f"{run}/agent-*.jsonl")):
+        name = label(f)
+        if f not in pos:
+            print(f"--- agent started: {name}", flush=True)
+            pos[f] = 0
+        with open(f, errors="replace") as fh:
+            fh.seek(pos[f])
+            for line in fh:
+                show(name, line)
+            pos[f] = fh.tell()
+    time.sleep(2)
